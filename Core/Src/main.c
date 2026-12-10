@@ -21,6 +21,12 @@
 #include "adc.h"
 #include "i2c.h"
 #include "gpio.h"
+#include "oled.h"
+#include "stm32f1xx_hal.h"
+#include "stm32f1xx_hal_adc.h"
+#include "stm32f1xx_hal_adc_ex.h"
+#include "stm32f1xx_hal_def.h"
+#include <stdint.h>
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -45,7 +51,9 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-
+uint32_t adc_val = 0;
+float vol = 0.0f;
+float temp = 0.0f;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -90,14 +98,26 @@ int main(void)
   MX_GPIO_Init();
   MX_ADC1_Init();
   MX_I2C1_Init();
+  OLED_Init();
   /* USER CODE BEGIN 2 */
-
+  HAL_ADCEx_Calibration_Start(&hadc1);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+    // HAL_ADC_Start(&hadc1);
+    // if(HAL_ADC_PollForConversion(&hadc1, HAL_MAX_DELAY) == HAL_OK)
+    // {
+    //   adc_val = HAL_ADC_GetValue(&hadc1);
+    //   vol = (float)adc_val/4095.0f*3.3f;
+    //   temp = (1.43f - vol)/0.0043f + 25.0f;
+    // }
+    OLED_CLS();
+    HAL_Delay(500);
+    OLED_FillFull();
+    HAL_Delay(500);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
