@@ -114,10 +114,16 @@ int main(void)
     //   vol = (float)adc_val/4095.0f*3.3f;
     //   temp = (1.43f - vol)/0.0043f + 25.0f;
     // }
+    // OLED_CLS();
+    // HAL_Delay(500);
+    // OLED_FillFull();
+    // HAL_Delay(500);
+    for(int i = 0;i<=5;i++){
+      OLED_ShowChinese_F16X16(0, i,i);
+    }
     OLED_CLS();
     HAL_Delay(500);
-    OLED_FillFull();
-    HAL_Delay(500);
+    
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

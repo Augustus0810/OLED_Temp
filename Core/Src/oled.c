@@ -18,9 +18,7 @@
   
 #include "oled.h"
 #include "i2c.h"
-#include <stdio.h>
-#include <string.h>
-
+#include "fonts.h"
 
 /**
   * @brief  检测I2C设备是否存在
@@ -224,10 +222,120 @@ void OLED_Init(void)
 		OLED_WriteByte(OLED_WR_CMD,0xAF);//设置显示打开/关闭(AFh/AEh)
 
 		OLED_CLS();     // 初始化完成后清屏，确保屏幕全黑，清除残留显示内容
-		
-		OLED_FillFull(); // 全屏点亮，便于观察OLED显示是否正常工作
 
 }
 
+/**
+  * @brief  显示16x16点阵的汉字
+  * @param  y: 页地址（0~7），OLED以8像素为一页
+  * @param  x: 列地址（0~127）
+  * @param  n: 汉字索引号，在汉字库中的序号
+  * @param  data_cn: 指向汉字点阵数据的指针（每个汉字32字节）
+  * @retval 无
+  */
+void OLED_ShowChinese(uint8_t y, uint8_t x, uint8_t n, const uint8_t data_cn[][16])
+{
+    OLED_SetPos(y, x);  // 设置到第一页位置
+    for (uint8_t i = 0; i < 16; i++)  // 写入上半部分 16 字节
+    {
+        OLED_WriteByte(OLED_WR_DATA, data_cn[n * 2][i]);
+    }
+
+    OLED_SetPos(y + 1, x);  // 设置到第二页位置
+    for (uint8_t i = 0; i < 16; i++)  // 写入下半部分 16 字节
+    {
+        OLED_WriteByte(OLED_WR_DATA, data_cn[n * 2 + 1][i]);
+    }
+}
+
+/**
+  * @brief  显示16x16点阵的汉字，接口参数为行/列索引
+  * @param  line: 0~3，纵向文本行数（每行16像素高，2页）
+  * @param  offset: 0~7，横向汉字偏移（每个汉字16像素宽）
+  * @param  n: 汉字索引号
+  * @retval 无
+  */
+void OLED_ShowChinese_F16X16(uint8_t line, uint8_t offset, uint8_t n)
+{
+    OLED_ShowChinese(line * 2, offset * 16, n, chinese_16x16);
+}
+
+/**
+  * @brief  OLED 显示单个 ASCII 字符
+  * @param  y: OLED 页地址（0~7），每页高度为8像素
+  * @param  x: OLED 列地址（0~127），字符显示的起始列
+  * @param  char_data: 要显示的 ASCII 字符，范围 32~127（可见字符）
+  * @param  textsize: 字体大小，支持两种尺寸：
+  *                   TEXTSIZE_F6X8 （6x8 点阵）
+  *                   TEXTSIZE_F8X16（8x16 点阵）
+  * @retval 无
+  *
+  * @note   字符点阵存储在 ascll_code_6x8 和 ascll_code_8x16 两个数组中，
+  *         通过 char_data - 32 计算对应字符的索引位置。
+  *         6x8 字体一行显示即可，8x16 字体需要占用两页显示（上下两部分）。
+  */
+void OLED_ShowChar(uint8_t y, uint8_t x, uint8_t char_data, uint8_t textsize)
+{
+    uint32_t addr = char_data - 32;  // 计算字符在点阵数组中的索引
+
+    switch(textsize)
+    {
+        case TEXTSIZE_F6X8:   // 6x8点阵字体，宽6像素，高8像素
+            OLED_SetPos(y, x);  // 设置光标位置
+            for(uint8_t i = 0; i < 6; i++)  // 依次写入6字节点阵数据
+            {
+                OLED_WriteByte(OLED_WR_DATA, (uint8_t)ascii_code_6x8[addr][i]);
+            }
+            break;
+
+        case TEXTSIZE_F8X16:  // 8x16点阵字体，宽8像素，高16像素
+            OLED_SetPos(y, x);  // 设置光标位置显示上半部分
+            for(uint8_t i = 0; i < 8; i++)  // 写入8字节点阵数据（上半部分）
+            {
+                OLED_WriteByte(OLED_WR_DATA, (uint8_t)ascii_code_8x16[addr][i]);
+            }
+            OLED_SetPos(y + 1, x);  // 设置下一页光标显示下半部分
+            for(uint8_t i = 0; i < 8; i++)  // 写入剩余8字节点阵数据（下半部分）
+            {
+                OLED_WriteByte(OLED_WR_DATA, (uint8_t)ascii_code_8x16[addr][i + 8]);
+            }
+            break;
+
+        default:
+            break;
+    }
+}
+
+/**
+  * @brief  显示字符串
+  * @param  y: OLED页地址（0~7）
+  * @param  x: OLED列地址（0~127）
+  * @param  string_data: 指向字符串的指针（以'\0'结束）
+  * @param  textsize: 字体大小（6x8或8x16）
+  * @retval 无
+  */
+void OLED_ShowString(uint8_t y, uint8_t x, uint8_t *string_data, uint8_t textsize)
+{
+    for(uint8_t i = 0; *string_data != '\0'; i++)
+    {
+				// 逐字符调用 OLED_ShowChar，x坐标根据字符宽度递增，实现横向连续显示
+        OLED_ShowChar(y, x + i * textsize, *string_data++, textsize);
+    }
+}
+
+/**
+  * @brief  显示字符串，8x16字体版
+  * @param  line: 行号（0~3），每行16像素高（2页）
+  * @param  offset: 列偏移（0~15）
+  * @param  string_data: 指向字符串的指针
+  * @retval 无
+  */
+void OLED_ShowString_F8X16(uint8_t line, uint8_t offset, uint8_t *string_data)
+{
+    OLED_ShowString(line * 2, offset * 8, string_data, TEXTSIZE_F8X16);
+}
+
 /*********************************************END OF FILE**********************/
+
+
 

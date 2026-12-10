@@ -11,6 +11,9 @@
 
 #define OLED_ARRAY_SIZE(A) (sizeof(A)/sizeof(A[0]))  // 计算数组A的元素个数，常用宏
 
+#define TEXTSIZE_F6X8       6  
+#define TEXTSIZE_F8X16      8  
+#define TEXTSIZE_F16X16     16   
 
 /************ 函数声明 ************/
 void OLED_Init(void);
@@ -22,6 +25,11 @@ void OLED_Fill(uint8_t fill_data);
 void OLED_CLS(void);
 void OLED_FillFull(void);
 
+void OLED_ShowChinese(uint8_t y, uint8_t x, uint8_t n, const uint8_t data_cn[][16]);
+void OLED_ShowChinese_F16X16(uint8_t line, uint8_t offset, uint8_t n);
+void OLED_ShowChar(uint8_t y, uint8_t x, uint8_t char_data, uint8_t textsize);
+void OLED_ShowString(uint8_t y, uint8_t x, uint8_t *string_data, uint8_t textsize);
+void OLED_ShowString_F8X16(uint8_t line, uint8_t offset, uint8_t *string_data);
 
 #endif /* __OLED_H  */
 
