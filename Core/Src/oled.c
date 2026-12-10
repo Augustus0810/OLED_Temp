@@ -15,7 +15,8 @@
   *
   ******************************************************************************
   */
-  
+#include "stdio.h"
+#include "string.h"
 #include "oled.h"
 #include "i2c.h"
 #include "fonts.h"

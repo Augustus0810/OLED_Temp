@@ -122,7 +122,7 @@ int main(void)
       OLED_ShowChinese_F16X16(0, i,i);
     }
     OLED_CLS();
-    HAL_Delay(500);
+    HAL_Delay(2000);
     
     /* USER CODE END WHILE */
 
