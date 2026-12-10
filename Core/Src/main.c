@@ -121,6 +121,7 @@ int main(void)
     for(int i = 0;i<=5;i++){
       OLED_ShowChinese_F16X16(0, i,i);
     }
+    HAL_Delay(2000);
     OLED_CLS();
     HAL_Delay(2000);
     
