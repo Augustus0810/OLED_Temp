@@ -28,6 +28,7 @@
 #include "stm32f1xx_hal_def.h"
 #include <stdint.h>
 #include <stdio.h>
+#include "show.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -116,15 +117,9 @@ int main(void)
       vol = (float)adc_val/4095.0f*3.3f;
       temp = (1.43f - vol)/0.0043f + 25.0f;
     }
-    // OLED_CLS();
-    // HAL_Delay(500);
-    // OLED_FillFull();
-    // HAL_Delay(500);
-    // for(int i = 2;i<=6;i++){
-    //   OLED_ShowChinese_F16X16(1, i,i-2);
-    // }
-    sprintf(str, "Temp: %.2f C", temp);
-    OLED_ShowString(0, 0, (uint8_t *)str, TEXTSIZE_F8X16);
+
+    ShowTemp(temp);
+
     HAL_Delay(500);
     // OLED_CLS();
     // HAL_Delay(2000);
