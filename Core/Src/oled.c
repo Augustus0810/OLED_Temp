@@ -265,40 +265,48 @@ void OLED_ShowChinese_F16X16(uint8_t line, uint8_t offset, uint8_t n)
   * @brief  OLED 显示单个 ASCII 字符
   * @param  y: OLED 页地址（0~7），每页高度为8像素
   * @param  x: OLED 列地址（0~127），字符显示的起始列
-  * @param  char_data: 要显示的 ASCII 字符，范围 32~127（可见字符）
+  * @param  char_data: 要显示的 ASCII 字符，范围 32~126
   * @param  textsize: 字体大小，支持两种尺寸：
   *                   TEXTSIZE_F6X8 （6x8 点阵）
   *                   TEXTSIZE_F8X16（8x16 点阵）
   * @retval 无
   *
-  * @note   字符点阵存储在 ascll_code_6x8 和 ascll_code_8x16 两个数组中，
-  *         通过 char_data - 32 计算对应字符的索引位置。
+  * @note   字符点阵存储在 ascii_code_6x8 和 ascii_code_8x16 两个数组中，
+  *         字库从 '!' 开始，空格使用全零点阵，范围外的字节用 '?' 显示。
   *         6x8 字体一行显示即可，8x16 字体需要占用两页显示（上下两部分）。
   */
 void OLED_ShowChar(uint8_t y, uint8_t x, uint8_t char_data, uint8_t textsize)
 {
-    uint32_t addr = char_data - 32;  // 计算字符在点阵数组中的索引
+    static const uint8_t blank_glyph[16] = {0};
+    const uint8_t *glyph;
+
+    if (char_data < ' ' || char_data > '~')
+    {
+        char_data = '?';
+    }
 
     switch(textsize)
     {
         case TEXTSIZE_F6X8:   // 6x8点阵字体，宽6像素，高8像素
+            glyph = char_data == ' ' ? blank_glyph : ascii_code_6x8[char_data - '!'];
             OLED_SetPos(y, x);  // 设置光标位置
             for(uint8_t i = 0; i < 6; i++)  // 依次写入6字节点阵数据
             {
-                OLED_WriteByte(OLED_WR_DATA, (uint8_t)ascii_code_6x8[addr][i]);
+                OLED_WriteByte(OLED_WR_DATA, glyph[i]);
             }
             break;
 
         case TEXTSIZE_F8X16:  // 8x16点阵字体，宽8像素，高16像素
+            glyph = char_data == ' ' ? blank_glyph : ascii_code_8x16[char_data - '!'];
             OLED_SetPos(y, x);  // 设置光标位置显示上半部分
             for(uint8_t i = 0; i < 8; i++)  // 写入8字节点阵数据（上半部分）
             {
-                OLED_WriteByte(OLED_WR_DATA, (uint8_t)ascii_code_8x16[addr][i]);
+                OLED_WriteByte(OLED_WR_DATA, glyph[i]);
             }
             OLED_SetPos(y + 1, x);  // 设置下一页光标显示下半部分
             for(uint8_t i = 0; i < 8; i++)  // 写入剩余8字节点阵数据（下半部分）
             {
-                OLED_WriteByte(OLED_WR_DATA, (uint8_t)ascii_code_8x16[addr][i + 8]);
+                OLED_WriteByte(OLED_WR_DATA, glyph[i + 8]);
             }
             break;
 

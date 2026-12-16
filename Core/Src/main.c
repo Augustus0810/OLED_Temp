@@ -27,6 +27,7 @@
 #include "stm32f1xx_hal_adc_ex.h"
 #include "stm32f1xx_hal_def.h"
 #include <stdint.h>
+#include <stdio.h>
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -54,6 +55,7 @@
 uint32_t adc_val = 0;
 float vol = 0.0f;
 float temp = 0.0f;
+char str[50] = "";
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -107,23 +109,25 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    // HAL_ADC_Start(&hadc1);
-    // if(HAL_ADC_PollForConversion(&hadc1, HAL_MAX_DELAY) == HAL_OK)
-    // {
-    //   adc_val = HAL_ADC_GetValue(&hadc1);
-    //   vol = (float)adc_val/4095.0f*3.3f;
-    //   temp = (1.43f - vol)/0.0043f + 25.0f;
-    // }
+    HAL_ADC_Start(&hadc1);
+    if(HAL_ADC_PollForConversion(&hadc1, HAL_MAX_DELAY) == HAL_OK)
+    {
+      adc_val = HAL_ADC_GetValue(&hadc1);
+      vol = (float)adc_val/4095.0f*3.3f;
+      temp = (1.43f - vol)/0.0043f + 25.0f;
+    }
     // OLED_CLS();
     // HAL_Delay(500);
     // OLED_FillFull();
     // HAL_Delay(500);
-    for(int i = 0;i<=5;i++){
-      OLED_ShowChinese_F16X16(0, i,i);
-    }
-    HAL_Delay(2000);
-    OLED_CLS();
-    HAL_Delay(2000);
+    // for(int i = 2;i<=6;i++){
+    //   OLED_ShowChinese_F16X16(1, i,i-2);
+    // }
+    sprintf(str, "Temp: %.2f C", temp);
+    OLED_ShowString(0, 0, (uint8_t *)str, TEXTSIZE_F8X16);
+    HAL_Delay(500);
+    // OLED_CLS();
+    // HAL_Delay(2000);
     
     /* USER CODE END WHILE */
 
