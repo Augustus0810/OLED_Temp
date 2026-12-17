@@ -23,4 +23,7 @@
 
         sprintf(str, "%.2f C", temp);
         OLED_ShowString_F8X16(1, 0, (uint8_t *)str);
+
+        sprintf(str, "---by@Jason_Chen");
+        OLED_ShowString_F8X16(2, 0, (uint8_t *)str);
     }

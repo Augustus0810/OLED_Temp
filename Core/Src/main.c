@@ -56,7 +56,6 @@
 uint32_t adc_val = 0;
 float vol = 0.0f;
 float temp = 0.0f;
-char str[50] = "";
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -114,16 +113,13 @@ int main(void)
     if(HAL_ADC_PollForConversion(&hadc1, HAL_MAX_DELAY) == HAL_OK)
     {
       adc_val = HAL_ADC_GetValue(&hadc1);
-      vol = (float)adc_val/4095.0f*3.3f;
+      vol = (float)adc_val/4095.0f*2.86f;//实际ADC参考电压为2.86V，若按3.3V计算则会使得温度示数偏低
       temp = (1.43f - vol)/0.0043f + 25.0f;
     }
 
     ShowTemp(temp);
 
-    HAL_Delay(500);
-    // OLED_CLS();
-    // HAL_Delay(2000);
-    
+    HAL_Delay(250);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
